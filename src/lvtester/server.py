@@ -5,6 +5,7 @@ from lvtester.device import LVTester
 HOST = "127.0.0.1"
 PORT = 5025
 
+
 def handle_client(conn: socket.socket, device: LVTester) -> None:
     buffer = b""
     while True:
@@ -18,7 +19,7 @@ def handle_client(conn: socket.socket, device: LVTester) -> None:
             if line:
                 response = device.handle(line)
                 conn.sendall((response + "\n").encode("utf-8"))
-            
+
 
 def main() -> None:
     device = LVTester()
@@ -31,6 +32,7 @@ def main() -> None:
                     handle_client(conn, device)
                 except ConnectionError:
                     print("Verbindung zurückgesetzt. Warte auf neue Verbindung...")
+
 
 if __name__ == "__main__":
     main()
