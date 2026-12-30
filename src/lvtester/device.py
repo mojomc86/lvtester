@@ -31,4 +31,17 @@ class LVTester:
         
         return "ERR UNKNOWN"
 
+    def set_output(self, state: bool) -> str:
+        self.output_on = state
+        return "Output turned {}".format("ON" if state else "OFF")
+
+    def set_current_limit(self, limit: float) -> str:
+        if 0 < limit < self.MAX_CURRENT:
+            self.current_linit = limit
+            return "Current limit set to {} A".format(limit)
+        else:
+            return "Requested current limit outside Limits --> Set Current Limit denied!"
+        
+
+        
 
