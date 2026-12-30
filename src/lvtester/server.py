@@ -27,7 +27,10 @@ def main() -> None:
         while True:
             conn, _ = server.accept()
             with conn:
-                handle_client(conn, device)
+                try:
+                    handle_client(conn, device)
+                except ConnectionError:
+                    print("Verbindung zurückgesetzt. Warte auf neue Verbindung...")
 
 if __name__ == "__main__":
     main()
