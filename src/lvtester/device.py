@@ -1,27 +1,35 @@
+import re
+
+
 class LVTester:
     MAX_VOLTAGE = 60.0
     MAX_CURRENT = 20.0
+    NUMBER = re.compile(r"-?[0-9]+(\.[0-9]+)?")
 
     def __init__(self) -> None:
         self.voltage = 0.0
         self.current_limit = 0.0
         self.output_on = False
 
-    def _check_limits(self, raw: str, max_value: float) -> tuple[float | None, str]:
-        try:
-            value = float(raw)
-        except ValueError:
-            return None, "ERR VALUE"
+    def _parse_float(self, raw: str) -> float | None:
+        if not self.NUMBER.fullmatch(raw):
+            return None
+        return float(raw)
+
+    def _check_limits(self, value: float, max_value: float) -> float | None:
         if not 0 <= value <= max_value:
-            return None, "ERR RANGE"
-        else:
-            return value, "OK"
+            return None
+        return value
 
     def _set_voltage(self, raw: str) -> str:
-        value, err_state = self._check_limits(raw, self.MAX_VOLTAGE)
-        if value is not None:
-            self.voltage = value
-        return err_state
+        value = self._parse_float(raw)
+        if value is None:
+            return "ERR VALUE"
+        voltage = self._check_limits(value, self.MAX_VOLTAGE)
+        if voltage is None:
+            return "ERR RANGE"
+        self.voltage = voltage
+        return "OK"
 
     def _set_output(self, raw: str) -> str:
         if raw.upper() not in ["ON", "OFF"]:

@@ -15,16 +15,20 @@ def handle_client(conn: socket.socket, device: LVTester) -> None:
         buffer += data
         while b"\n" in buffer:
             line, buffer = buffer.split(b"\n", 1)
-            line = line.decode("utf-8").strip()
+            try:
+                text = line.decode("utf-8").strip()
+            except UnicodeDecodeError:
+                conn.sendall(b"ERR ENCODING\n")
+                continue
             if line:
-                response = device.handle(line)
+                response = device.handle(text)
                 conn.sendall((response + "\n").encode("utf-8"))
 
 
 def main() -> None:
     device = LVTester()
     with socket.create_server((HOST, PORT)) as server:
-        print(f"Warte auf Verbindung auf{HOST}:{PORT}")
+        print(f"Warte auf Verbindung auf {HOST}:{PORT}")
         while True:
             conn, _ = server.accept()
             with conn:
