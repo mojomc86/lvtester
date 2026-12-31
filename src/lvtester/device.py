@@ -23,19 +23,19 @@ class LVTester:
             self.voltage = value
         return err_state
 
-    def _set_output(self, raw:str) -> str:
-        if raw.upper() not in ["ON","OFF"]:
+    def _set_output(self, raw: str) -> str:
+        if raw.upper() not in ["ON", "OFF"]:
             return "ERR UNKNOWN"
         else:
-            self.output_on = True if raw.upper() == "ON" else False
-            return "OK"     
+            self.output_on = raw.upper() == "ON"
+            return "OK"
 
     def _set_current_limit(self, limit: str) -> str:
         value, err_state = self._check_limits(limit, self.MAX_CURRENT)
         if value is not None:
             self.current_limit = value
         return err_state
-    
+
     def handle(self, line: str) -> str:
         parts = line.strip().split()
 
